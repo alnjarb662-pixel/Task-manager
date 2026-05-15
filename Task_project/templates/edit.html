@@ -1,0 +1,149 @@
+
+{% set lang = session.get('language', 'en') %}
+
+{% if lang == 'ar' %}
+{% set texts = {
+"edit_task": "تعديل المهمة",
+"task_name": "اسم المهمة",
+"deadline": "آخر موعد",
+"save": "حفظ التعديل",
+"back": "رجوع"
+} %}
+{% else %}
+{% set texts = {
+"edit_task": "Edit Task",
+"task_name": "Task Name",
+"deadline": "Deadline",
+"save": "Save Changes",
+"back": "Back"
+} %}
+{% endif %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+          background: linear-gradient(135deg, #22223b, #9e0ca3, #6767c0, #c2c2e0,#9e0ca3);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* نفس كرت الموقع */
+        .container {
+    background: rgba(255, 255, 255, 0.08); /* 🔥 شفافية حلوة */
+    border-radius: 20px;
+    padding: 35px;
+    width: 320px;
+    backdrop-filter: blur(12px); /* 🔥 زجاجي أقوى */
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255,255,255,0.1); /* 🔥 لمعة خفيفة */
+}
+
+        /* العنوان */
+        h2 {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* الحقول */
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 12px 0;
+            border: none;
+            border-bottom: 1px solid white;
+            background: transparent;
+            color: white;
+        }
+
+        input::placeholder {
+            color: #ccc;
+        }
+
+        /* زر */
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 20px;
+             background: linear-gradient(45deg, #ff006e, #8338ec);
+            color: white;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        /* رجوع */
+        .back {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .back a {
+            color: #ccc;
+            text-decoration: none;
+        }
+
+        .back a:hover {
+            color: white;
+        }
+
+        /* popup */
+       
+        /* animation */
+        @keyframes fadeIn {
+            from {
+                transform: translateY(30px);
+            }
+
+            to {
+                transform: translateY(0);
+            }
+        }
+        
+    </style>
+</head>
+
+
+<body>
+
+    <!-- 🔥 popup -->
+    
+    
+
+ 
+    
+        <div class="container">
+    
+            <h2>{{ texts.edit_task }}</h2>
+    
+            <form method="POST">
+    
+                <input type="text" name="task" value="{{ task.title }}" placeholder="{{ texts.task_name }}" required>
+    
+                <input type="date" name="deadline" value="{{ task.deadline }}" required>
+    
+                <button type="submit">
+                    {{ texts.save }}
+                </button>
+    
+            </form>
+    
+            <div class="back">
+                <a href="/tasks">
+                    ⬅ {{ texts.back }}
+                </a>
+            </div>
+    
+        </div>

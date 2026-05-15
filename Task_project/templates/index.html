@@ -1,0 +1,642 @@
+{% set lang = session.get('language', 'en') %}
+
+{% if lang == 'ar' %}
+{% set texts = {
+"reviews": "آراء",
+"logout": "خروج",
+"tasks": "مهامي",
+"welcome": "أهلاً",
+"task_name": "اسم المهمة",
+"deadline": "آخر موعد",
+"add_task": "إضافة المهمة",
+"select": "اختيار",
+"task_number": "رقم المهمة",
+"task": "المهمة",
+"date": "التاريخ",
+"status": "الحالة",
+"complete": "الإنجاز",
+"alert": "تنبيه",
+"pending": "بالانتظار",
+"working": "قيد العمل",
+"done": "منجز",
+"not_done": "غير منجز",
+"finish": "تم الإنجاز",
+"edit": "تعديل",
+"delete": "حذف"
+} %}
+{% else %}
+{% set texts = {
+"reviews": "Reviews",
+"logout": "Logout",
+"tasks": "My Tasks",
+"welcome": "Welcome",
+"task_name": "Task Name",
+"deadline": "Deadline",
+"add_task": "Add Task",
+"select": "Select",
+"task_number": "Task Number",
+"task": "Task",
+"date": "Date",
+"status": "Status",
+"complete": "Complete",
+"alert": "Alert",
+"pending": "Pending",
+"working": "Working",
+"done": "Done",
+"not_done": "Not Done",
+"finish": "Completed",
+"edit": "Edit",
+"delete": "Delete"
+} %}
+{% endif %}
+
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Manager | TaskFlow</title>
+
+  <!-- المكتبات الخارجية -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+  <style>
+    /* ==================== المتغيرات العامة ==================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Arial', sans-serif;
+      background: linear-gradient(135deg, #22223b, #9e0ca3, #6767c0, #c2c2e0, #9e0ca3);
+      background-attachment: fixed;
+      min-height: 100vh;
+      color: white;
+      padding-top: 80px;
+      direction: rtl;
+    }
+
+    /* ==================== الهيدر الثابت (مرتب بشكل احترافي) ==================== */
+    .glass-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(95, 20, 102, 0.75);
+      backdrop-filter: blur(16px);
+      z-index: 1000;
+      padding: 0.6rem 2rem;
+      border-bottom: 1px solid rgba(194, 194, 224, 0.3);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      direction: ltr;
+    }
+
+    .header-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+    }
+
+    /* الشعار على اليمين */
+    .logo h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff, #c2c2e0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .logo i {
+      color: #c2c2e0;
+      margin-left: 8px;
+    }
+
+    /* الروابط والأزرار على اليسار */
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* تنسيق موحد للعناصر */
+    .user-welcome {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 0.45rem 1.2rem;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      direction: ltr;
+    }
+
+    .user-welcome .username-en {
+      direction: ltr;
+      display: inline-block;
+      unicode-bidi: embed;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 0.1rem 0.5rem;
+      border-radius: 30px;
+    }
+
+    .nav-btn {
+      background: rgba(63, 4, 80, 0.2);
+      padding: 0.45rem 1.2rem;
+      border-radius: 40px;
+      text-decoration: none;
+      color: white;
+      font-weight: 500;
+      font-size: 0.85rem;
+      transition: 0.25s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-btn:hover {
+      background: rgba(157, 12, 163, 0.8);
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* ==================== باقي المحتوى (كما هو محسّن) ==================== */
+    .container {
+      width: 90%;
+      max-width: 1300px;
+      margin: 1rem auto;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 25px;
+      border-radius: 25px;
+      backdrop-filter: blur(12px);
+      animation: fadeIn 0.8s ease;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .page-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff, #c2c2e0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .welcome {
+      font-size: 1.2rem;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+    }
+
+    .welcome i {
+      margin-left: 8px;
+    }
+
+    .add-task-form {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 20px;
+      margin-bottom: 30px;
+    }
+
+    .add-task-form label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    .add-task-form input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0 12px;
+      border-radius: 12px;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+    }
+
+    button.Add {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 30px;
+      background: linear-gradient(45deg, #ff006e, #8338ec);
+      color: white;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button.Add:hover {
+      transform: scale(1.02);
+      opacity: 0.9;
+    }
+
+    .task-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-top: 20px;
+    }
+
+    .task-table th,
+    .task-table td {
+      padding: 14px 8px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .task-table th {
+      background: rgba(255, 255, 255, 0.2);
+      font-weight: bold;
+    }
+
+    .task-table tr:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .status-btn {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 30px;
+      text-decoration: none;
+      background: #ff006e;
+      color: white;
+      font-size: 0.85rem;
+      transition: 0.2s;
+    }
+
+    .status-btn:hover {
+      background: #b8004f;
+    }
+
+    .circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      margin: 0 auto;
+    }
+
+    .red {
+      background-color: #ff3b3b;
+      box-shadow: 0 0 6px red;
+    }
+
+    .yellow {
+      background-color: #ffcc00;
+      box-shadow: 0 0 6px orange;
+    }
+
+    .green {
+      background-color: #3eff6e;
+      box-shadow: 0 0 6px lime;
+    }
+
+    .actions-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin: 30px 0 20px;
+      flex-wrap: wrap;
+    }
+
+    .actions-buttons button {
+      padding: 12px 28px;
+      border: none;
+      border-radius: 40px;
+      background: #8338ec;
+      color: white;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .actions-buttons button:hover {
+      background: #5a189a;
+      transform: translateY(-2px);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding-top: 110px;
+      }
+
+      .glass-header {
+        padding: 0.6rem 1rem;
+      }
+
+      .task-table th,
+      .task-table td {
+        padding: 8px 4px;
+        font-size: 0.8rem;
+      }
+
+      .actions-buttons button {
+        padding: 8px 18px;
+        font-size: 0.9rem;
+      }
+
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .nav-links {
+        justify-content: flex-start;
+        width: 100%;
+      }
+
+      .header-container {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+
+      .logo {
+        text-align: center;
+      }
+
+      .nav-links {
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .container,
+      .stat-card,
+      .chart-card {
+        animation: none;
+      }
+
+      button.Add,
+      .nav-btn,
+      .actions-buttons button {
+        transition: none;
+        transform: none;
+      }
+    }
+
+    html[dir="rtl"] body {
+    direction: rtl;
+    text-align: right;
+}
+
+html[dir="ltr"] body {
+    direction: ltr;
+    text-align: left;
+}
+html[dir="rtl"] .header-container {
+    flex-direction: row-reverse;
+}
+
+html[dir="rtl"] .nav-links {
+    flex-direction: row-reverse;
+}
+
+html[dir="rtl"] .page-header {
+    flex-direction: row-reverse;
+}
+
+html[dir="rtl"] .welcome {
+    text-align: right;
+}
+  </style>
+</head>
+
+
+<body>
+
+  <!-- ==================== الهيدر الثابت (مرتب بشكل أنيق) ==================== -->
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
+
+<head>
+  <meta charset="UTF-8">
+  <title>{{ texts.tasks }}</title>
+</head>
+
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header class="glass-header">
+    <div class="header-container">
+
+      <div class="nav-links">
+
+        <div class="user-welcome">
+          <i class="fas fa-user-astronaut"></i>
+
+          <span class="username-en">
+            {{ user.username | default(texts.guest) }}
+          </span>
+
+        </div>
+
+        <a href="/reviews" class="nav-btn">
+          <i class="fas fa-star-of-life"></i>
+          {{ texts.reviews }}
+        </a>
+
+        <a href="/logout" class="nav-btn">
+          <i class="fas fa-sign-out-alt"></i>
+          {{ texts.logout }}
+        </a>
+
+      </div>
+
+      <div class="logo">
+        <h2>
+          {{ texts.tasks }} | TaskFlow <i class="fas fa-tasks"></i>
+        </h2>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ================= CONTENT ================= -->
+  <div class="container">
+
+    <div class="page-header">
+
+      <div class="page-title">
+        <i class="fas fa-tasks"></i>
+        {{ texts.tasks }}
+      </div>
+
+      <div class="welcome">
+        <i class="fas fa-hand-peace"></i>
+        {{ texts.welcome }}
+        <span class="username-en">
+          {{ user.username | default(texts.guest) }}
+        </span>
+      </div>
+
+    </div>
+
+    <!-- ADD TASK -->
+    <div class="add-task-form">
+
+      <form method="POST">
+
+        <label>
+          <i class="fas fa-pen-alt"></i>
+          {{ texts.task_name }}
+        </label>
+
+        <input type="text" name="task" placeholder="{{ texts.task_name }}" required >
+
+        <label>
+          <i class="fas fa-calendar-alt"></i>
+          {{ texts.deadline }}
+        </label>
+
+        <input type="date" name="deadline" min="{{ today }}" required>
+
+        <button class="Add" type="submit">
+          <i class="fas fa-plus-circle"></i>
+          {{ texts.add_task }}
+        </button>
+
+      </form>
+
+    </div>
+
+    <!-- TABLE -->
+    <form method="POST">
+
+      <table class="task-table">
+
+        <thead>
+          <tr>
+            <th>{{ texts.select }}</th>
+            <th>{{ texts.task_number }}</th>
+            <th>{{ texts.task }}</th>
+            <th>{{ texts.date }}</th>
+            <th>{{ texts.status }}</th>
+            <th>{{ texts.progress }}</th>
+            <th>{{ texts.alert }}</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          {% for task in tasks %}
+          <tr>
+
+            <td>
+              <input type="radio" name="task_id" value="{{ task.id }}" required>
+            </td>
+
+            <td>{{ loop.index }}</td>
+
+            <td>{{ task.title }}</td>
+
+            <td>{{ task.deadline }}</td>
+
+            <td>
+              <a class="status-btn" href="{{ url_for('toggle_status', id=task.id) }}">
+
+                {% if task.status == "pending" %}
+                <i class="fas fa-clock"></i> {{ texts.pending }}
+
+                {% else %}
+                <i class="fas fa-spinner"></i> {{ texts.working }}
+                {% endif %}
+
+              </a>
+            </td>
+
+            <td>
+              {% if task.complete %}
+              <i class="fas fa-check-circle" style="color:#a0ffa0;"></i>
+              {{ texts.done }}
+
+              {% else %}
+              <i class="fas fa-times-circle" style="color:#ffa0a0;"></i>
+              {{ texts.not_done }}
+              {% endif %}
+            </td>
+
+            <td>
+              <div class="circle 
+              {% if task.deadline_status == 'red' %}red
+              {% elif task.deadline_status == 'yellow' %}yellow
+              {% elif task.deadline_status == 'green' %}green
+              {% endif %}">
+              </div>
+            </td>
+
+          </tr>
+          {% endfor %}
+
+        </tbody>
+
+      </table>
+
+      <div class="actions-buttons">
+
+        <button type="submit" name="action" value="done">
+          <i class="fas fa-check-double"></i>
+          {{ texts.finish }}
+        </button>
+
+        <button type="submit" name="action" value="edit">
+          <i class="fas fa-edit"></i>
+          {{ texts.edit }}
+        </button>
+
+        <button type="submit" name="action" value="delete">
+          <i class="fas fa-trash-alt"></i>
+          {{ texts.delete }}
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</body>
+
+</html>

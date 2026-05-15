@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        <!-- اضافة مكتبة للتقويم الاحترافي -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+
+    <style>
+     body {
+    margin: 0;
+    font-family: Arial;
+background: linear-gradient(135deg, #22223b, #9e0ca3, #6767c0, #c2c2e0,#9e0ca3);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* الكرت (نفس تصميمك ✨) */
+.container {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+    padding: 40px;
+    width: 300px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+
+    animation: fadeIn 1s ease;
+}
+
+/* العنوان */
+h2 {
+    color: white;
+    text-align: center;
+}
+
+/* الحقول */
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: none;
+    border-bottom: 1px solid white;
+    background: transparent;
+    color: white;
+}
+
+/* الأزرار */
+button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 20px;
+  background: linear-gradient(45deg, #ff006e, #8338ec);
+    color: white;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+/* 🔥 POPUP OVERLAY */
+.popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+
+    background: rgba(0,0,0,0.6); /* خففناها عشان تناسب التصميم */
+    
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    z-index: 9999;
+}
+
+/* 🔥 POPUP (ستايل كيوت بنفس الجو) */
+.popup {
+    background: linear-gradient(135deg, #ffffff, #f3e8ff); /* 🔥 لمسة بنفسجي خفيفة */
+    padding: 20px;
+    border-radius: 20px;
+    text-align: center;
+    width: 300px;
+
+    position: relative;
+    z-index: 10000;
+
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+/* زر الإغلاق */
+.close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    cursor: pointer;
+    color: #999;
+    font-size: 16px;
+}
+
+.close:hover {
+    color: #ff4d6d;
+}
+
+/* النص */
+.popup p {
+    color: #333;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+/* زر البوب */
+.popup button {
+    background: linear-gradient(45deg, #8338ec, #ff006e); /* 🔥 نفس ألوانك */
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 10px;
+}
+
+/* animation */
+@keyframes fadeIn {
+    from {
+        transform: translateY(30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+  
+
+    </style>
+
+
+
+<body>
+
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<div class="popup-overlay">
+    <div class="popup">
+        <span class="close" onclick="closePopup()">✖</span>
+        <p>{{ messages[0] }}</p>
+        <button onclick="closePopup()">OK</button>
+    </div>
+</div>
+{% endif %}
+{% endwith %}
+
+<div class="container">
+
+    <h2>Register</h2>
+
+    <form method="POST">
+
+        <input type="text" name="username" placeholder="Username" required>
+
+        <input type="password" name="password" placeholder="Password" required>
+
+        <!-- ✅ اختيار اللغة -->
+        <select name="language" required>
+
+            <option value="">Choose Language</option>
+
+            <option value="ar">
+                العربية
+            </option>
+
+            <option value="en">
+                English
+            </option>
+
+        </select>
+
+        <button type="submit">
+            Sign up
+        </button>
+
+    </form>
+
+</div>
+            
+<script>
+    function closePopup() {
+        document.querySelector(".popup-overlay").style.display = "none";
+    }
+</script>
+</body>
+
+
+</html>

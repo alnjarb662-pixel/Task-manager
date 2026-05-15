@@ -1,0 +1,148 @@
+body {
+    font-family: Arial;
+    background-color: #f4f4f4;
+    margin: 0;
+    padding: 0; 
+}
+
+.container{
+    width: 100%;
+    max-width: 900px;
+    padding:20%;
+  
+
+}
+
+h1{
+    text-align: center;
+}
+.head{
+background: linear-gradient(to right, #095e64, #81C784);
+    color: white;
+    padding: 20px 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 10%;
+width: 100%;
+    position: fixed;
+}
+.filters{
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.filters a {
+    margin: 0 5px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+form,ul {
+    width: 100%;
+}
+
+form{
+    margin-bottom: 20px;
+}
+
+input,button{
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+.task-card {
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.red {
+    background-color: #d43e3e;
+    color:#f4f4f4;
+
+}
+
+.yellow {
+    background-color: rgb(218, 218, 56);
+    color: #f4f4f4;
+}
+
+.green {
+    background-color: #a5d3a5;
+    color: #f4f4f4;
+}
+
+.actions a{
+    margin-left: 10px;
+    text-decoration: none;
+}
+
+li {
+    margin: 10px;
+    /* 👈 مسافة بين المهام */
+    padding: 10px;
+    border-radius: 10px;
+    display: inline-block;
+    /* 👈 يخليهم جنب بعض */
+    width: 200px;
+    /* 👈 حجم ثابت */
+    vertical-align: top;
+   
+}
+/* حق edit */
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+a {
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 10px;
+}
+/* يخلي التغيير ناعم مو فجأة */
+button{
+    transition: 0.8s;
+    background: linear-gradient(to right, rgb(9, 124, 47), rgb(77, 241, 200));
+        color: #fff;
+        font-size: 14px;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        border: none;
+
+}
+
+button:hover {
+    background: linear-gradient(90deg, #43e97b 0%, #38f9d7 100%);
+    color: white;
+  
+        border: none;
+        
+}
+.task-actions{
+    padding: auto;
+}
+.x{
+    padding: 5px;;
+}
+.btn-clear {
+    background: linear-gradient(90deg, #c31432 0%, #ff4e50 100%);
+    transition: background 0.3s, box-shadow 0.3s, transform 0.18s;
+    margin-bottom: 10px;
+    padding: 5%;
+}
+
+.btn-clear:hover {
+    background: linear-gradient(270deg, #240b36 0%, #c31432 100%);
+    box-shadow: 0 6px 18px rgba(195, 20, 50, 0.18), 0 1.5px 4px rgba(0, 0, 0, 0.06);
+}

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: linear-gradient(135deg, #22223b, #9e0ca3, #6767c0, #c2c2e0, #9e0ca3);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 40px;
+            width: 320px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .container h2 {
+            color: white;
+            text-align: center;
+        }
+
+        .container input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            outline: none;
+        }
+
+        .container input::placeholder {
+            color: #ccc;
+        }
+
+        .container button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(45deg, #ff006e, #8338ec);
+            color: white;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .container a {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: #ddd;
+            text-decoration: none;
+        }
+
+        /* popup */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .popup {
+            background: linear-gradient(135deg, #ffffff, #f3e8ff);
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            width: 300px;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .popup p {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .popup button {
+            background: linear-gradient(45deg, #8338ec, #ff006e);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 10px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<div class="popup-overlay">
+    <div class="popup">
+
+        <span class="close" onclick="closePopup()">✖</span>
+
+        {% for msg in messages %}
+        <p>{{ msg }}</p>
+        {% endfor %}
+
+        <button onclick="closePopup()">
+            حسناً
+        </button>
+
+    </div>
+</div>
+{% endif %}
+{% endwith %}
+
+<div class="container">
+
+    <h2>
+        Login
+    </h2>
+
+    <form method="POST">
+
+        <input type="text" name="username" placeholder="Username" required>
+
+        <input type="password" name="password" placeholder="Password" required minlength="8">
+
+        <button type="submit">
+            Login
+        </button>
+
+    </form>
+
+    <a href="/register">
+        Create account
+    </a>
+
+</div>
+
+    <script>
+        function closePopup() {
+            const popup = document.querySelector(".popup-overlay");
+            if (popup) popup.style.display = "none";
+        }
+
+        // تحقق قبل الإرسال
+        document.querySelector("form").addEventListener("submit", function (e) {
+            const password = document.querySelector('input[name="password"]').value;
+
+            if (password.length < 8) {
+                e.preventDefault();
+
+                const popup = document.createElement("div");
+                popup.className = "popup-overlay";
+                popup.innerHTML = `
+            <div class="popup">
+                <span class="close" onclick="this.parentElement.parentElement.remove()">✖</span>
+                <p>كلمة المرور لازم تكون 8 أحرف على الأقل</p>
+                <button onclick="this.parentElement.parentElement.remove()">حسناً</button>
+            </div>
+        `;
+
+                document.body.appendChild(popup);
+            }
+        });
+
+        // اختفاء تلقائي بعد 4 ثواني
+        setTimeout(() => {
+            const popup = document.querySelector(".popup-overlay");
+            if (popup) popup.style.display = "none";
+        }, 4000);
+    </script>
+
+</body>
+
+</html>
